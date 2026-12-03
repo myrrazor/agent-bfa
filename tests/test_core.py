@@ -250,7 +250,7 @@ class StoreTests(unittest.TestCase):
         shutil.copy2(self.echo, target)
         self.store.set_policy("echo", "", [str(target)], "password")
         row = self.submit()
-        target.chmod(0o700)
+        target.write_bytes(target.read_bytes() + b"\n")
         with self.assertRaisesRegex(GateError, "Executable changed"):
             self.approve(row)
         target.chmod(0o777)
