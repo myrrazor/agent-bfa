@@ -127,7 +127,7 @@ def _executable(path):
                 or info.st_mode & (0o022 | stat.S_ISUID | stat.S_ISGID)
                 or not os.access(path, os.X_OK)):
             raise GateError("Executable must be trusted, executable, and have no set-ID bits.")
-        return _json([info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns, info.st_mtime_ns])
+        return _json([info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns, info.st_mtime_ns, info.st_mode])
     except OSError as exc:
         raise GateError("Cannot inspect the configured executable.") from exc
 
