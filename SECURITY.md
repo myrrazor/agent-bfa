@@ -13,18 +13,14 @@ supported. Older snapshots of this repository are unsupported.
 
 ## Reporting a vulnerability
 
-Please report security issues through GitHub's private vulnerability reporting
-on this repository:
-
-https://github.com/myrrazor/actiongate/security/advisories/new
+A private reporting channel will be published here. Until then, reporters should not disclose vulnerability details publicly.
 
 Do not open a public issue, pull request, or discussion for a vulnerability.
 Do not post exploit details in chat, email, or other public channels.
 
 We aim to acknowledge a report within 5 business days, and to share an
 initial assessment or remediation plan within 14 days. Fixes for confirmed
-issues will ship as a pull request or coordinated advisory, depending on
-whether the repository is public at the time.
+issues will ship as a pull request.
 
 ## Scope
 
