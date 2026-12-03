@@ -12,12 +12,12 @@ You need a Mac with Touch ID, the Xcode Command Line Tools and an active graphic
   build_dir=$(mktemp -d)
   trap 'rm -rf "$build_dir"' EXIT
   xcrun swiftc -O -framework LocalAuthentication native/Biometric.swift -o "$build_dir/helper"
-  /usr/bin/codesign --force --sign - --identifier org.actiongate.biometric --options runtime "$build_dir/helper"
+  /usr/bin/codesign --force --sign - --identifier org.agent-bfa.biometric --options runtime "$build_dir/helper"
   /usr/bin/codesign --verify --strict "$build_dir/helper"
   if [ ! -d /Library/PrivilegedHelperTools ]; then
     sudo /usr/bin/install -d -o root -g wheel -m 755 /Library/PrivilegedHelperTools
   fi
-  sudo /usr/bin/install -o root -g wheel -m 755 "$build_dir/helper" /Library/PrivilegedHelperTools/org.actiongate.biometric
+  sudo /usr/bin/install -o root -g wheel -m 755 "$build_dir/helper" /Library/PrivilegedHelperTools/org.agent-bfa.biometric
 )
 ```
 
@@ -38,11 +38,11 @@ Run the following commands from the repository root. The module lookup uses Debi
   cc -std=c11 -O2 -fPIE -pie -Wl,-z,relro,-z,now "-DFPRINTD_MODULE=\"$module\"" native/fingerprint.c -o "$build_dir/fingerprint" -lpam
   cc -std=c11 -O2 "-DFPRINTD_MODULE=\"$module\"" native/test-fingerprint.c -o "$build_dir/test" -lpam
   "$build_dir/test"
-  "$build_dir/fingerprint" --print-policy > "$build_dir/actiongate-fingerprint"
-  sudo install -d -o root -g root -m 755 /opt/actiongate/libexec /etc/actiongate/pam.d
-  sudo install -o root -g root -m 644 "$build_dir/actiongate-fingerprint" /etc/actiongate/pam.d/actiongate-fingerprint
-  sudo install -o root -g root -m 755 "$build_dir/fingerprint" /opt/actiongate/libexec/fingerprint
-  /opt/actiongate/libexec/fingerprint --check
+  "$build_dir/fingerprint" --print-policy > "$build_dir/agent-bfa-fingerprint"
+  sudo install -d -o root -g root -m 755 /opt/agent-bfa/libexec /etc/agent-bfa/pam.d
+  sudo install -o root -g root -m 644 "$build_dir/agent-bfa-fingerprint" /etc/agent-bfa/pam.d/agent-bfa-fingerprint
+  sudo install -o root -g root -m 755 "$build_dir/fingerprint" /opt/agent-bfa/libexec/fingerprint
+  /opt/agent-bfa/libexec/fingerprint --check
 )
 ```
 
@@ -54,7 +54,7 @@ In the operator console, open **Permission rules**, edit a harmless action such 
 
 ## Check your reader
 
-1. Have the agent request the test action. Open **Approval queue** or run `actiongate approve ID` on the operator computer. Review the command and arguments, then approve.
+1. Have the agent request the test action. Open **Approval queue** or run `agent-bfa approve ID` on the operator computer. Review the command and arguments, then approve.
 2. On macOS, check the action shown in the system prompt, then use Touch ID. On Linux, the CLI or browser shows the action. Touch the reader only for the scan you just initiated and avoid overlapping scans from other applications.
 3. Confirm that the action ran once and returned the expected output. Submit it again. Cancel the Mac prompt or let the Linux scan time out. Confirm that the second request produced no execution. On a test host, repeat with an unavailable or unenrolled sensor and confirm the same outcome.
 

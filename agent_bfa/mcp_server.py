@@ -18,9 +18,9 @@ def create_server(client: AgentClient, actions: list[str]):
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:
-        raise ValueError("Install the ActionGate MCP extra using 'pip install .[mcp]'.") from exc
+        raise ValueError("Install the agent-bfa MCP extra using 'pip install .[mcp]'.") from exc
 
-    server = FastMCP("ActionGate", log_level="WARNING")
+    server = FastMCP("agent-bfa", log_level="WARNING")
     names = ", ".join(sorted(allowed))
 
     @server.tool(description=f"Submit an action for operator review. Allowed action names: {names}. "

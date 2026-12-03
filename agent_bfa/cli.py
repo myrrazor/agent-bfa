@@ -21,9 +21,9 @@ from .transport import AgentClient, AgentServer, TransportError
 
 
 def parser():
-    base = argparse.ArgumentParser(prog="actiongate", description=__doc__)
-    base.add_argument("--state", type=Path, default=Path.home() / ".actiongate",
-                      help="private operator state directory (default ~/.actiongate)")
+    base = argparse.ArgumentParser(prog="agent-bfa", description=__doc__)
+    base.add_argument("--state", type=Path, default=Path.home() / ".agent-bfa",
+                      help="private operator state directory (default ~/.agent-bfa)")
     commands = base.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="create operator state and enroll a gate password")
     commands.add_parser("enroll-totp", help="enroll or rotate an authenticator")
@@ -160,7 +160,7 @@ def run_client(args):
 
 def operate(store, args, argv):
     if args.command == "init":
-        password = secret("Choose an ActionGate password (at least 15 characters): ")
+        password = secret("Choose an agent-bfa password (at least 15 characters): ")
         if password != secret("Repeat the password: "):
             raise GateError("passwords did not match")
         store.initialize(password)
@@ -172,7 +172,7 @@ def operate(store, args, argv):
     elif args.command == "enroll-totp":
         if not sys.stdout.isatty():
             raise GateError("enrollment must display the setup key in a private terminal")
-        password = secret("ActionGate password: ")
+        password = secret("agent-bfa password: ")
         current_code = secret("Current authenticator code: ") if store.capabilities()["totp"] else None
         seed = store.begin_totp(password, current_code)
         print(f"Authenticator setup key: {seed}")
@@ -205,7 +205,7 @@ def operate(store, args, argv):
             print("No approval recorded.")
             return 1
         factor = record["factor"]
-        password = secret("ActionGate password: ") if factor.startswith("password") else None
+        password = secret("agent-bfa password: ") if factor.startswith("password") else None
         code = secret("Authenticator code: ") if factor.endswith("+totp") else None
         if factor.startswith("biometric"):
             print("Complete the device biometric check now. On Linux, touch your enrolled fingerprint sensor.",
@@ -234,7 +234,7 @@ def main(argv=None):
             return run_client(args)
         return operate(Store(args.state), args, tail) or 0
     except (ValueError, OSError, EOFError, sqlite3.Error) as exc:
-        print(f"actiongate: {exc}", file=sys.stderr)
+        print(f"agent-bfa: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

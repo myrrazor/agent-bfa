@@ -1,33 +1,35 @@
-# ActionGate
+# agent-bfa
 
-ActionGate lets an AI agent ask your permission to run a command on Linux or macOS. You choose the command and its arguments in advance. Each time the agent asks, you see exactly what will run and can approve or deny it from your browser or terminal.
+agent-bfa (Agent Biometric Factor Auth) lets an AI agent ask your permission to run a command on Linux or macOS. You choose the command and its arguments in advance. Each time the agent asks, you see exactly what will run and can approve or deny it from your browser or terminal.
 
-For example, you could let an agent request a private report. ActionGate runs the report under your account after you approve, then gives the agent the result. To protect a real report, the agent needs its own account without direct access to the file. [Set up separate accounts](docs/deployment.md)
+A fingerprint reader or Touch ID is not required. Password and TOTP (authenticator code) also work as approval factors. A password can approve an action by itself. A TOTP code can be required together with that password, or together with an optional biometric check. Biometric approval needs the native helper for your computer.
+
+For example, you could let an agent request a private report. agent-bfa runs the report under your account after you approve, then gives the agent the result. To protect a real report, the agent needs its own account without direct access to the file. [Set up separate accounts](docs/deployment.md)
 
 ## Try your first approval
 
-You’ll need **Python 3.11 or newer**, two terminal windows, and a browser on the same computer. This demo uses your own account in both terminals and runs directly from the source folder. It prints a greeting and keeps its settings in `~/.actiongate-demo`.
+You’ll need **Python 3.11 or newer**, two terminal windows, and a browser on the same computer. This demo uses your own account in both terminals and runs directly from the source folder. It prints a greeting and keeps its settings in `~/.agent-bfa-demo`.
 
-If you downloaded `actiongate.bundle`, run `git clone actiongate.bundle actiongate` beside the download. Open **both terminals** in the `actiongate` folder that contains this README.
+If you downloaded `agent-bfa.bundle`, run `git clone agent-bfa.bundle agent-bfa` beside the download. Open **both terminals** in the `agent-bfa` folder that contains this README.
 
 ### 1. Choose a demo password
 
 In **Terminal 1**, run this once. Choose a new passphrase of at least 15 characters. The terminal hides what you type.
 
 ```sh
-python3 -m actiongate --state "$HOME/.actiongate-demo" init
+python3 -m agent_bfa --state "$HOME/.agent-bfa-demo" init
 ```
 
 ### 2. Start the approval dashboard
 
-Still in **Terminal 1**, create an action called `hello` and start ActionGate.
+Still in **Terminal 1**, create an action called `hello` and start agent-bfa.
 
 ```sh
-python3 -m actiongate --state "$HOME/.actiongate-demo" policy set hello \
-  --description "Print a greeting" --factor password -- /bin/echo "Hello from ActionGate"
+python3 -m agent_bfa --state "$HOME/.agent-bfa-demo" policy set hello \
+  --description "Print a greeting" --factor password -- /bin/echo "Hello from agent-bfa"
 
-python3 -m actiongate --state "$HOME/.actiongate-demo" serve \
-  --socket "$HOME/.actiongate-demo/agent.sock" --agent-uid "$(id -u)" --development --web
+python3 -m agent_bfa --state "$HOME/.agent-bfa-demo" serve \
+  --socket "$HOME/.agent-bfa-demo/agent.sock" --agent-uid "$(id -u)" --development --web
 ```
 
 Open the one-time link printed in Terminal 1 in your browser. Leave Terminal 1 running. If the link expires, you can [get a fresh link](docs/operator.md#get-back-into-the-dashboard).
@@ -37,7 +39,7 @@ Open the one-time link printed in Terminal 1 in your browser. Leave Terminal 1 r
 In **Terminal 2**, make the same request an agent would make.
 
 ```sh
-python3 -m actiongate request hello --socket "$HOME/.actiongate-demo/agent.sock" --wait
+python3 -m agent_bfa request hello --socket "$HOME/.agent-bfa-demo/agent.sock" --wait
 ```
 
 Terminal 2 waits for you. In the browser, open **Approval queue**, select **hello**, and check the command. Enter your demo password and click **Approve and run**. Terminal 2 should show `"state": "succeeded"` and the greeting in `stdout`.

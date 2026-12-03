@@ -14,8 +14,8 @@
 #error "Build with FPRINTD_MODULE set to the canonical pam_fprintd.so path"
 #endif
 
-#define CONFIG_DIR "/etc/actiongate/pam.d"
-#define SERVICE "actiongate-fingerprint"
+#define CONFIG_DIR "/etc/agent-bfa/pam.d"
+#define SERVICE "agent-bfa-fingerprint"
 static const char policy[] = "auth requisite " FPRINTD_MODULE " max-tries=1 timeout=30\n";
 
 static bool trusted_file(const char *path)

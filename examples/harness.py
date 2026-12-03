@@ -1,7 +1,7 @@
 """Expose the operator-defined 'report' action as one agent tool.
 
 Configure 'report' with the exact argv ["/usr/bin/id", "-u"] in the operator UI.
-Install ActionGate into the harness environment before running this example:
+Install agent-bfa into the harness environment before running this example:
     python examples/harness.py /absolute/path/to/agent.sock BROKER_UID
 
 Run the harness as the configured agent UID. Its sandbox and credentials must
@@ -12,7 +12,7 @@ the approved capability. The broker executes the action and returns its result.
 import argparse
 import time
 
-from actiongate.transport import AgentClient, TransportError
+from agent_bfa.transport import AgentClient, TransportError
 
 
 def run_report(client: AgentClient):

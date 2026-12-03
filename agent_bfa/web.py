@@ -116,7 +116,7 @@ class ConsoleServer(ThreadingHTTPServer):
 
 
 class ConsoleHandler(BaseHTTPRequestHandler):
-    server_version = "ActionGate"
+    server_version = "agent-bfa"
     sys_version = ""
 
     def log_message(self, *args):

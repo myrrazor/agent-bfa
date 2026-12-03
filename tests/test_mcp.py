@@ -6,9 +6,9 @@ import sys
 import tempfile
 import unittest
 
-from actiongate.core import Store
-from actiongate.mcp_server import create_server
-from actiongate.transport import AgentClient, AgentServer
+from agent_bfa.core import Store
+from agent_bfa.mcp_server import create_server
+from agent_bfa.transport import AgentClient, AgentServer
 
 
 class AdapterConfigurationTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class StdioTests(unittest.TestCase):
             for name in ("report", "unexposed"):
                 store.set_policy(name, "Report the broker user ID", ["/usr/bin/id", "-u"], "password")
             other = store.submit("unexposed")
-            args = ["-m", "actiongate.mcp_server", "--socket", str(path), "--broker-uid", str(uid),
+            args = ["-m", "agent_bfa.mcp_server", "--socket", str(path), "--broker-uid", str(uid),
                     "--action", "report"]
             parameters = StdioServerParameters(command=sys.executable, args=args,
                                               cwd=Path(__file__).resolve().parents[1])
@@ -47,7 +47,7 @@ class StdioTests(unittest.TestCase):
                 async with asyncio.timeout(30), stdio_client(parameters, errlog=log) as (reader, writer):
                     async with ClientSession(reader, writer) as session:
                         hello = await session.initialize()
-                        self.assertEqual(hello.serverInfo.name, "ActionGate")
+                        self.assertEqual(hello.serverInfo.name, "agent-bfa")
                         listed = await session.list_tools()
                         self.assertEqual({tool.name for tool in listed.tools}, {"request_action", "action_status"})
 

@@ -1,6 +1,6 @@
-# Use ActionGate from an agent
+# Use agent-bfa from an agent
 
-Connect your agent to ActionGate and try asking, “Use ActionGate to request the report and tell me its request ID.” The agent can submit the request while you review it in your local console.
+Connect your agent to agent-bfa and try asking, “Use agent-bfa to request the report and tell me its request ID.” The agent can submit the request while you review it in your local console.
 
 ## Set up the two accounts
 
@@ -8,17 +8,17 @@ Connect your agent to ActionGate and try asking, “Use ActionGate to request th
 2. **Agent account.** From this account’s copy of the source folder, install the MCP adapter in the Python environment from the setup guide. Run Codex or your other MCP client under this same account.
 
    ```sh
-   "$HOME/.venvs/actiongate/bin/python" -m pip install '.[mcp]'
+   "$HOME/.venvs/agent-bfa/bin/python" -m pip install '.[mcp]'
    ```
 
 ## Connect Codex
 
-Run this in the **agent account**. Replace `1001` with the operator's numeric UID and `/run/actiongate/agent.sock` with the broker's actual socket path. On macOS that path might be `/private/var/run/actiongate/agent.sock`.
+Run this in the **agent account**. Replace `1001` with the operator's numeric UID and `/run/agent-bfa/agent.sock` with the broker's actual socket path. On macOS that path might be `/private/var/run/agent-bfa/agent.sock`.
 
 ```sh
-codex mcp add actiongate -- "$HOME/.venvs/actiongate/bin/actiongate-mcp" \
-  --socket /run/actiongate/agent.sock --broker-uid 1001 --action report
-codex mcp get actiongate
+codex mcp add agent-bfa -- "$HOME/.venvs/agent-bfa/bin/agent-bfa-mcp" \
+  --socket /run/agent-bfa/agent.sock --broker-uid 1001 --action report
+codex mcp get agent-bfa
 ```
 
 The second command displays the saved settings. Start a new Codex session to use the tools.
@@ -30,9 +30,9 @@ Add this entry to the client's MCP configuration and restart the client. Replace
 ```json
 {
   "mcpServers": {
-    "actiongate": {
-      "command": "/home/agent/.venvs/actiongate/bin/actiongate-mcp",
-      "args": ["--socket", "/run/actiongate/agent.sock", "--broker-uid", "1001", "--action", "report"]
+    "agent-bfa": {
+      "command": "/home/agent/.venvs/agent-bfa/bin/agent-bfa-mcp",
+      "args": ["--socket", "/run/agent-bfa/agent.sock", "--broker-uid", "1001", "--action", "report"]
     }
   }
 }
@@ -40,7 +40,7 @@ Add this entry to the client's MCP configuration and restart the client. Replace
 
 ## Try an approval
 
-1. Ask the agent, **“Use ActionGate to request the report once and give me its request ID.”** The `request_action` tool returns an ID and the current state, normally `pending`.
+1. Ask the agent, **“Use agent-bfa to request the report once and give me its request ID.”** The `request_action` tool returns an ID and the current state, normally `pending`.
 2. In the operator console, check the command and approve it. Enter your authentication details there.
 3. Ask the agent, **“Check that request ID and tell me which user ID the report returned.”** The `action_status` tool returns the state, exit code and captured output. A successful report has state `succeeded` and the broker's numeric UID in `stdout`. Keep using the same ID to check progress. Submitting again creates another request.
 

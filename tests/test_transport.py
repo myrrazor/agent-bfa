@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from actiongate.transport import AgentClient, AgentServer, TransportError
+from agent_bfa.transport import AgentClient, AgentServer, TransportError
 
 
 class MemoryStore:
@@ -88,7 +88,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(self.store.names, [])
 
     def test_server_identity_pinned(self):
-        with self.server(), patch("actiongate.transport._peer_uid", return_value=self.uid + 1):
+        with self.server(), patch("agent_bfa.transport._peer_uid", return_value=self.uid + 1):
             with self.assertRaisesRegex(TransportError, "Unexpected broker UID"):
                 AgentClient(self.path, broker_uid=self.uid).get("example-id")
 

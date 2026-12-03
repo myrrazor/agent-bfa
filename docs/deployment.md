@@ -1,6 +1,6 @@
 # Set up a real agent
 
-Use two local accounts on the same computer. The **operator** runs ActionGate, holds the protected file or credential, and approves requests. The **agent** runs under its own login and sends requests through a local connection called a socket.
+Use two local accounts on the same computer. The **operator** runs agent-bfa, holds the protected file or credential, and approves requests. The **agent** runs under its own login and sends requests through a local connection called a socket.
 
 For approval to protect a resource, the agent must have no other way to reach it. Check direct file access, credentials, other connectors and sudo access. Keep the operator's terminal, browser and installed software private. [Security model](design.md)
 
@@ -9,27 +9,27 @@ For approval to protect a resource, the agent must have no other way to reach it
 In **each account**, open a terminal in its own trusted copy of the source folder. Run these commands with Python 3.11 or newer.
 
 ```sh
-python3 -m venv "$HOME/.venvs/actiongate"
-. "$HOME/.venvs/actiongate/bin/activate"
+python3 -m venv "$HOME/.venvs/agent-bfa"
+. "$HOME/.venvs/agent-bfa/bin/activate"
 python -m pip install .
 ```
 
-Activate that environment again in each new terminal where you use the `actiongate` command.
+Activate that environment again in each new terminal where you use the `agent-bfa` command.
 
 ## Give the agent a place to send requests
 
-Ask your administrator for a group containing both accounts. The examples use the logins `operatoruser` and `agentuser` and the group `actiongate`. Replace those names with yours. If either account just joined the group, sign in again and run `id` to check its membership.
+Ask your administrator for a group containing both accounts. The examples use the logins `operatoruser` and `agentuser` and the group `agent-bfa`. Replace those names with yours. If either account just joined the group, sign in again and run `id` to check its membership.
 
 Have the administrator create the directory. On **Linux**, use this command.
 
 ```sh
-sudo /usr/bin/install -d -o operatoruser -g actiongate -m 0750 /run/actiongate
+sudo /usr/bin/install -d -o operatoruser -g agent-bfa -m 0750 /run/agent-bfa
 ```
 
 On **macOS**, use this command.
 
 ```sh
-sudo /usr/bin/install -d -o operatoruser -g actiongate -m 0750 /private/var/run/actiongate
+sudo /usr/bin/install -d -o operatoruser -g agent-bfa -m 0750 /private/var/run/agent-bfa
 ```
 
 The group can traverse the directory. Only the operator can create or replace the socket there. The broker creates the socket with mode `0660` and checks the connecting process's UID. Use the real directory path throughout, including the `/private` prefix on macOS. Recreate volatile runtime directories at boot.
@@ -39,30 +39,30 @@ The group can traverse the directory. Only the operator can create or replace th
 In the **operator terminal**, initialize private state once and define a harmless action that reports the executing UID.
 
 ```sh
-actiongate init
-actiongate policy set report --description "Show the executing account's UID" \
+agent-bfa init
+agent-bfa policy set report --description "Show the executing account's UID" \
   --factor password -- /usr/bin/id -u
 ```
 
-In **each terminal** below, set `socket_path=/run/actiongate/agent.sock` on Linux or `socket_path=/private/var/run/actiongate/agent.sock` on macOS. Start the broker in the operator terminal.
+In **each terminal** below, set `socket_path=/run/agent-bfa/agent.sock` on Linux or `socket_path=/private/var/run/agent-bfa/agent.sock` on macOS. Start the broker in the operator terminal.
 
 ```sh
-actiongate serve --socket "$socket_path" --agent-uid "$(id -u agentuser)" --web
+agent-bfa serve --socket "$socket_path" --agent-uid "$(id -u agentuser)" --web
 ```
 
-Open the one-use link in the operator's browser. For terminal approval, omit `--web` and use `actiongate pending` and `actiongate approve REQUEST_ID` in a second operator terminal. Operator commands use private state in `~/.actiongate` by default. Keep its contents and dashboard login link accessible only to the operator.
+Open the one-use link in the operator's browser. For terminal approval, omit `--web` and use `agent-bfa pending` and `agent-bfa approve REQUEST_ID` in a second operator terminal. Operator commands use private state in `~/.agent-bfa` by default. Keep its contents and dashboard login link accessible only to the operator.
 
 In the **agent terminal**, send one request. The `--broker-uid` option makes the agent check that it connected to the operator’s account.
 
 ```sh
-actiongate request report --socket "$socket_path" --broker-uid "$(id -u operatoruser)" --wait
+agent-bfa request report --socket "$socket_path" --broker-uid "$(id -u operatoruser)" --wait
 ```
 
 Approve the request in the operator session. Check for `"state": "succeeded"` and the operator's numeric UID in `stdout`. For a real action, register a purpose-built executable with fixed arguments. Protect its libraries, scripts, configuration and inputs against agent writes. Its output goes back to the agent, so choose what the command may disclose.
 
 ## Register the harness tool
 
-A CLI-based harness can submit once with `actiongate request` and poll `actiongate status REQUEST_ID` using the same socket and pinned UID. Save the request ID across retries. For an MCP harness, run the stdio adapter under the agent account, configure its socket path and numeric broker UID, and list the action names to expose. Every process sharing the authorized agent UID can submit any name configured on that broker. [MCP configuration](mcp.md) · [Python harness example](../examples/harness.py)
+A CLI-based harness can submit once with `agent-bfa request` and poll `agent-bfa status REQUEST_ID` using the same socket and pinned UID. Save the request ID across retries. For an MCP harness, run the stdio adapter under the agent account, configure its socket path and numeric broker UID, and list the action names to expose. Every process sharing the authorized agent UID can submit any name configured on that broker. [MCP configuration](mcp.md) · [Python harness example](../examples/harness.py)
 
 ## Troubleshooting
 

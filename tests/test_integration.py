@@ -35,13 +35,13 @@ def post(origin, path, payload, session=None):
 
 
 @unittest.skipUnless(
-    os.environ.get("ACTIONGATE_UID_TEST") == "1" and sys.platform == "linux" and os.geteuid() == 0,
+    os.environ.get("AGENT_BFA_UID_TEST") == "1" and sys.platform == "linux" and os.geteuid() == 0,
     "run explicitly as root inside a disposable Linux container",
 )
 class SeparateUsers(unittest.TestCase):
     def test_agent_requires_operator_approval_for_private_file(self):
         operator, agent, bystander, shared_group = 12001, 12002, 12003, 12004
-        cli = [sys.executable, "-m", "actiongate"]
+        cli = [sys.executable, "-m", "agent_bfa"]
 
         def identity(uid):
             return dict(user=uid, group=uid, extra_groups=[shared_group])
@@ -73,7 +73,7 @@ class SeparateUsers(unittest.TestCase):
             # codes travel via pipes and are generated fresh for each temporary store.
             setup = """
 import json, sys, time
-from actiongate.core import Store
+from agent_bfa.core import Store
 from tests.test_integration import authenticator_code
 store = Store(sys.argv[1])
 password = json.load(sys.stdin)
