@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-ActionGate is pre-1.0. There are no tagged releases yet. Only the latest
+agent-bfa is pre-1.0. There are no tagged releases yet. Only the latest
 commit on `main` (currently versioned `0.1.0` in `pyproject.toml`) is
 supported. Older snapshots of this repository are unsupported.
 
@@ -27,11 +27,11 @@ issues will ship as a pull request.
 This policy covers the software in this repository:
 
 - The local broker, operator CLI, and loopback operator console
-- The optional MCP adapter (`actiongate-mcp`)
+- The optional MCP adapter (`agent-bfa-mcp`)
 - The Linux fingerprint helper and the macOS LocalAuthentication helper
 - Policy storage, approval state, and the Unix-socket agent protocol
 
-The following are out of scope unless they are caused by a bug in ActionGate
+The following are out of scope unless they are caused by a bug in agent-bfa
 itself:
 
 - Compromise of the operator account, OS, browser profile, or device
@@ -45,7 +45,7 @@ itself:
 
 ## Threat model
 
-ActionGate is a fail-closed approval layer. An agent may submit a
+agent-bfa is a fail-closed approval layer. An agent may submit a
 preconfigured action name and later read status and bounded output. It cannot
 supply the command, arguments, environment, or working directory. Approval
 requires the configured human factor (password, TOTP, and/or a native
@@ -60,8 +60,8 @@ invalidates pending requests. The loopback console uses a short-lived,
 single-use launch link and requires operator proof for policy edits.
 
 The trust boundary ends at the operator account, the operating system, the
-authentication device, the installed ActionGate code, the operator's browser
-or terminal, and the approved executables. ActionGate does not sandbox those
+authentication device, the installed agent-bfa code, the operator's browser
+or terminal, and the approved executables. agent-bfa does not sandbox those
 executables. Operators must keep the agent on a separate unprivileged account
 without direct access to the protected resource, and must protect the state
 directory, socket, native helpers, and approved binaries from the agent.

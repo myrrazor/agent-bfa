@@ -1,4 +1,4 @@
-"""Private operator state and execution for ActionGate's local broker."""
+"""Private operator state and execution for agent-bfa's local broker."""
 import contextlib
 import errno
 import fcntl

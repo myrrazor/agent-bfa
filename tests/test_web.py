@@ -4,7 +4,7 @@ import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
-from actiongate.web import create_server
+from agent_bfa.web import create_server
 
 
 class SampleStore:

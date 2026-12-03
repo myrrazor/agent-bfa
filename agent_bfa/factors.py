@@ -17,8 +17,8 @@ from .pathsecurity import PathSecurityError, require_safe_acl
 
 _PASSWORD_SCHEME = "scrypt-131072-8-1"
 _PASSWORD_RECORD = re.compile(r"scrypt-131072-8-1\$([0-9a-f]{32})\$([0-9a-f]{64})")
-_MAC_HELPER = Path("/Library/PrivilegedHelperTools/org.actiongate.biometric")
-_LINUX_HELPER = Path("/opt/actiongate/libexec/fingerprint")
+_MAC_HELPER = Path("/Library/PrivilegedHelperTools/org.agent-bfa.biometric")
+_LINUX_HELPER = Path("/opt/agent-bfa/libexec/fingerprint")
 
 
 def _derive(password: str, salt: bytes) -> bytes:
@@ -27,7 +27,7 @@ def _derive(password: str, salt: bytes) -> bytes:
 
 
 def hash_password(password: str) -> str:
-    """Create a versioned record for a distinct ActionGate passphrase."""
+    """Create a versioned record for a distinct agent-bfa passphrase."""
     if not isinstance(password, str) or not 15 <= len(password) <= 1024:
         raise ValueError("Use a passphrase between 15 and 1024 characters.")
     salt = secrets.token_bytes(16)
@@ -62,8 +62,8 @@ def totp_uri(secret: str, account: str) -> str:
         raise ValueError("Invalid authenticator seed.")
     if not account or not account.isprintable() or ":" in account:
         raise ValueError("Use a printable account label without a colon.")
-    label = "ActionGate:" + quote(account, safe="")
-    query = urlencode({"secret": secret, "issuer": "ActionGate", "algorithm": "SHA1",
+    label = "agent-bfa:" + quote(account, safe="")
+    query = urlencode({"secret": secret, "issuer": "agent-bfa", "algorithm": "SHA1",
                        "digits": 6, "period": 30})
     return f"otpauth://totp/{label}?{query}"
 

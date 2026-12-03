@@ -11,8 +11,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from actiongate import core, factors
-from actiongate.core import GateError, Store
+from agent_bfa import core, factors
+from agent_bfa.core import GateError, Store
 
 
 class StoreTests(unittest.TestCase):
@@ -296,7 +296,7 @@ class StoreTests(unittest.TestCase):
     def test_only_sanitized_environment_is_inherited(self):
         tool = str(Path(shutil.which("env")).resolve())
         self.store.set_policy("env", "", [tool], "password")
-        with patch.dict(os.environ, {"ACTIONGATE_TEST_SECRET": "leak"}):
+        with patch.dict(os.environ, {"AGENT_BFA_TEST_SECRET": "leak"}):
             output = self.approve(self.store.submit("env"))["stdout"]
         self.assertEqual(set(output.splitlines()), {"PATH=/usr/bin:/bin", "LANG=C"})
 

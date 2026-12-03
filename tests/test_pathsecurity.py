@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from actiongate.pathsecurity import PathSecurityError, require_safe_acl
+from agent_bfa.pathsecurity import PathSecurityError, require_safe_acl
 
 
 class MockACL:
@@ -48,8 +48,8 @@ class MockACL:
 
 class ACLTests(unittest.TestCase):
     def check(self, mock):
-        with patch("actiongate.pathsecurity.sys.platform", "darwin"), \
-             patch("actiongate.pathsecurity._acl_library", return_value=mock):
+        with patch("agent_bfa.pathsecurity.sys.platform", "darwin"), \
+             patch("agent_bfa.pathsecurity._acl_library", return_value=mock):
             require_safe_acl(__file__)
 
     def test_deny_only_and_empty_are_allowed(self):

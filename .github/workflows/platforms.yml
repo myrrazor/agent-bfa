@@ -21,15 +21,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libpam0g-dev
           module="/usr/lib/$(cc -print-multiarch)/security/pam_fprintd.so"
-          cc -std=c11 -Wall -Wextra -Werror "-DFPRINTD_MODULE=\"$module\"" native/fingerprint.c -lpam -o "$RUNNER_TEMP/actiongate-fingerprint"
+          cc -std=c11 -Wall -Wextra -Werror "-DFPRINTD_MODULE=\"$module\"" native/fingerprint.c -lpam -o "$RUNNER_TEMP/agent-bfa-fingerprint"
           cc -std=c11 -Wall -Wextra -Werror "-DFPRINTD_MODULE=\"$module\"" native/test-fingerprint.c -lpam -o "$RUNNER_TEMP/check-fingerprint"
           "$RUNNER_TEMP/check-fingerprint"
       - if: runner.os == 'Linux'
         name: Exercise the broker across distinct user accounts
         run: |
-          tar -cf - actiongate tests | docker run --rm -i --network=none --read-only \
+          tar -cf - agent_bfa tests | docker run --rm -i --network=none --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777 \
-            -e PYTHONDONTWRITEBYTECODE=1 -e ACTIONGATE_UID_TEST=1 python:3.11-slim \
+            -e PYTHONDONTWRITEBYTECODE=1 -e AGENT_BFA_UID_TEST=1 python:3.11-slim \
             sh -euc 'mkdir /tmp/suite && cd /tmp/suite && tar xf - && chmod -R a+rX . && python -m unittest -v tests.test_integration'
       - if: runner.os == 'macOS'
-        run: swiftc -framework LocalAuthentication native/Biometric.swift -o "$RUNNER_TEMP/actiongate-biometric"
+        run: swiftc -framework LocalAuthentication native/Biometric.swift -o "$RUNNER_TEMP/agent-bfa-biometric"

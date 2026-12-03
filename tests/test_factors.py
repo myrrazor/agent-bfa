@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from actiongate import factors
+from agent_bfa import factors
 
 
 class PasswordTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class TotpTests(unittest.TestCase):
         self.assertNotEqual(seed, factors.new_totp_secret())
         uri = urlsplit(factors.totp_uri(seed, "local operator/name?"))
         self.assertEqual((uri.scheme, uri.netloc), ("otpauth", "totp"))
-        self.assertEqual(uri.path, "/ActionGate:local%20operator%2Fname%3F")
+        self.assertEqual(uri.path, "/agent-bfa:local%20operator%2Fname%3F")
         self.assertEqual(parse_qs(uri.query)["secret"], [seed])
 
 

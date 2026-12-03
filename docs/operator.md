@@ -22,7 +22,7 @@ Every rule change needs your gate password. If you enrolled an authenticator app
 1. Have the agent request the action. If you’re using the README demo, run this in Terminal 2.
 
    ```sh
-   python3 -m actiongate request report --socket "$HOME/.actiongate-demo/agent.sock" --wait
+   python3 -m agent_bfa request report --socket "$HOME/.agent-bfa-demo/agent.sock" --wait
    ```
 
 2. In **Approval queue**, select the request and read the command and arguments.
@@ -32,7 +32,7 @@ For your own actions, choose a program with a specific job. It runs as the opera
 
 ## Use an authenticator app
 
-1. In a private operator terminal, run `actiongate enroll-totp`. Enter your gate password. In the README demo, use `python3 -m actiongate --state "$HOME/.actiongate-demo" enroll-totp` from the source folder.
+1. In a private operator terminal, run `agent-bfa enroll-totp`. Enter your gate password. In the README demo, use `python3 -m agent_bfa --state "$HOME/.agent-bfa-demo" enroll-totp` from the source folder.
 2. In your authenticator app, add a time-based entry using the setup key from the terminal. Enter the app’s six-digit code in the terminal to finish. Keep the setup key private.
 3. In **Permission rules**, edit the action and select **Gate password + authenticator code**. Wait for the app to show a new code before saving. Each successful enrollment, policy change or approval that uses a code consumes it.
 
@@ -44,8 +44,8 @@ A launch link opens once and expires after five minutes. The session lasts up to
 
 | Setup | Command for a fresh link |
 | --- | --- |
-| README demo, from the source folder | `python3 -m actiongate --state "$HOME/.actiongate-demo" ui` |
-| Installed setup with the default settings | `actiongate ui` |
+| README demo, from the source folder | `python3 -m agent_bfa --state "$HOME/.agent-bfa-demo" ui` |
+| Installed setup with the default settings | `agent-bfa ui` |
 
 Open the new link on the broker computer and keep it private. When the process runs with output redirected to a file or log, it prints the path to a private file that contains the link.
 
@@ -64,11 +64,11 @@ With the [installed setup](deployment.md), the operator can use these commands. 
 
 | Task | Command |
 | --- | --- |
-| List actions | `actiongate policy list` |
-| Add or update the example rule | `actiongate policy set report --description "Show the executing account" --factor password -- /usr/bin/id -u` |
-| Remove a rule | `actiongate policy remove NAME` |
-| Find waiting requests | `actiongate pending` |
-| Inspect one request | `actiongate review ID` |
-| Approve or deny | `actiongate approve ID` or `actiongate deny ID` |
+| List actions | `agent-bfa policy list` |
+| Add or update the example rule | `agent-bfa policy set report --description "Show the executing account" --factor password -- /usr/bin/id -u` |
+| Remove a rule | `agent-bfa policy remove NAME` |
+| Find waiting requests | `agent-bfa pending` |
+| Inspect one request | `agent-bfa review ID` |
+| Approve or deny | `agent-bfa approve ID` or `agent-bfa deny ID` |
 
-By default, the operator’s settings and request results live in `~/.actiongate`. Keep this directory and its backups private. For a different location, put `--state /absolute/private/directory` before the subcommand each time. For a fixed dashboard port, add `--port` and the port number to `ui` or `serve --web`.
+By default, the operator’s settings and request results live in `~/.agent-bfa`. Keep this directory and its backups private. For a different location, put `--state /absolute/private/directory` before the subcommand each time. For a fixed dashboard port, add `--port` and the port number to `ui` or `serve --web`.

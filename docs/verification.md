@@ -17,9 +17,9 @@ The integration test passed in an ephemeral Debian container running Python 3.11
 The test uses a disposable fixture containing the text `authorized fixture output`. To reproduce it from the repository root on a machine with Docker, run the following command. The temporary copy makes the source readable to all three test UIDs without changing the host checkout.
 
 ```sh
-tar -cf - actiongate tests | docker run --rm -i --network=none --read-only \
+tar -cf - agent_bfa tests | docker run --rm -i --network=none --read-only \
   --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777 \
-  -e PYTHONDONTWRITEBYTECODE=1 -e ACTIONGATE_UID_TEST=1 python:3.11-slim \
+  -e PYTHONDONTWRITEBYTECODE=1 -e AGENT_BFA_UID_TEST=1 python:3.11-slim \
   sh -euc 'mkdir /tmp/suite && cd /tmp/suite && tar xf - && chmod -R a+rX . && python -m unittest -v tests.test_integration'
 ```
 
