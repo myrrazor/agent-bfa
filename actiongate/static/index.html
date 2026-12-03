@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ActionGate · Operator console</title>
+  <link rel="stylesheet" href="/console.css">
+  <script defer src="/console.js"></script>
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>ActionGate</div>
+    <div class="role">Operator console</div>
+    <nav aria-label="Console">
+      <button id="nav-queue" class="nav active"><i class="icon inbox" aria-hidden="true"></i>Approval queue<span id="nav-count" hidden></span></button>
+      <button id="nav-rules" class="nav"><i class="icon rules" aria-hidden="true"></i>Permission rules</button>
+    </nav>
+    <div class="connection"><span id="indicator"></span><div><strong id="connection">Console locked</strong><small id="address">IPv4 loopback</small></div></div>
+  </aside>
+  <main>
+    <div class="heading"><div><h1 id="page-title">Approval queue</h1></div>
+      <button id="refresh" class="secondary" hidden>Refresh</button>
+      <button id="new-rule" class="primary" hidden>New permission</button>
+    </div>
+    <div id="status" aria-live="polite" hidden></div>
+    <section id="lock" class="empty"><h2>Unlock the console</h2><p>Open the one-time link from your operator terminal to review requests and manage permissions.</p></section>
+    <div id="queue" hidden>
+      <div id="queue-empty" class="empty" hidden>
+        <div class="empty-icon" aria-hidden="true"><i class="icon inbox"></i></div>
+        <h2>No pending requests</h2><p>Requests appear here when an agent asks to run a configured action.</p>
+        <button id="go-rules" class="secondary">View permission rules</button>
+      </div>
+      <div id="queue-grid" class="columns" hidden>
+        <section class="panel queue-list"><div class="section-head"><h2>Pending review</h2><span id="pending-count" class="count"></span></div>
+          <div id="requests"></div></section>
+        <section id="review" class="panel"></section>
+      </div>
+    </div>
+    <section id="policies" hidden>
+      <p class="intro">Define the exact command and authentication an agent request requires.</p>
+      <div id="rules-list" class="rule-grid"></div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="rule-form" autocomplete="off">
+      <div class="dialog-head"><h2 id="editor-title">New permission</h2><button type="button" id="close-editor" class="dismiss" aria-label="Close">×</button></div>
+      <label>Action name<input id="rule-name" required maxlength="64" spellcheck="false" placeholder="example-action"></label>
+      <label>Description<input id="rule-description" maxlength="256" placeholder="What this action does"></label>
+      <label>Command arguments <small>JSON array</small><textarea id="rule-argv" rows="4" required spellcheck="false" placeholder='["/bin/echo", "hello"]'></textarea></label>
+      <p class="hint">Use an absolute executable path. Each following string is one fixed argument.</p>
+      <label for="rule-factor">Required authentication</label><select id="rule-factor"></select>
+      <label>Gate password<input id="rule-password" type="password" autocomplete="off" required></label>
+      <label id="rule-code-label" hidden>Authenticator code<input id="rule-code" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+      <p id="rule-native" class="hint" hidden>Complete the device biometric check on the broker computer when you submit this change.</p>
+      <p id="editor-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="cancel-editor" class="secondary">Cancel</button><button type="submit" class="primary">Save permission</button></div>
+    </form>
+  </dialog>
+  <dialog id="removal" aria-labelledby="removal-title">
+    <form id="remove-form" autocomplete="off">
+      <div class="dialog-head"><h2 id="removal-title">Remove permission</h2></div>
+      <p id="remove-summary" class="intro"></p>
+      <label>Gate password<input id="remove-password" type="password" autocomplete="off" required></label>
+      <label id="remove-code-label" hidden>Authenticator code<input id="remove-code" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+      <p id="remove-native" class="hint" hidden>Complete the device biometric check on the broker computer when you submit this change.</p>
+      <p id="remove-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="cancel-remove" class="secondary">Cancel</button><button type="submit" class="danger">Remove permission</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

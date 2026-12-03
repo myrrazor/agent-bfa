@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actiongate"
+version = "0.1.0"
+description = "A local, human-authenticated action broker for agent tools"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.29,<2"]
+
+[project.scripts]
+actiongate = "actiongate.cli:main"
+actiongate-mcp = "actiongate.mcp_server:main"
+
+[tool.setuptools]
+packages = ["actiongate"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+actiongate = ["static/*"]

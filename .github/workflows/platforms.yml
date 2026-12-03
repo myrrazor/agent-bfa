@@ -1,0 +1,35 @@
+name: Platform checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install '.[mcp]'
+      - run: python -m unittest discover -v
+      - if: runner.os == 'Linux'
+        name: Build and check the Linux fingerprint helper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libpam0g-dev
+          module="/usr/lib/$(cc -print-multiarch)/security/pam_fprintd.so"
+          cc -std=c11 -Wall -Wextra -Werror "-DFPRINTD_MODULE=\"$module\"" native/fingerprint.c -lpam -o "$RUNNER_TEMP/actiongate-fingerprint"
+          cc -std=c11 -Wall -Wextra -Werror "-DFPRINTD_MODULE=\"$module\"" native/test-fingerprint.c -lpam -o "$RUNNER_TEMP/check-fingerprint"
+          "$RUNNER_TEMP/check-fingerprint"
+      - if: runner.os == 'Linux'
+        name: Exercise the broker across distinct user accounts
+        run: |
+          tar -cf - actiongate tests | docker run --rm -i --network=none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777 \
+            -e PYTHONDONTWRITEBYTECODE=1 -e ACTIONGATE_UID_TEST=1 python:3.11-slim \
+            sh -euc 'mkdir /tmp/suite && cd /tmp/suite && tar xf - && chmod -R a+rX . && python -m unittest -v tests.test_integration'
+      - if: runner.os == 'macOS'
+        run: swiftc -framework LocalAuthentication native/Biometric.swift -o "$RUNNER_TEMP/actiongate-biometric"
