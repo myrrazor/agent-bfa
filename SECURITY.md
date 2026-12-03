@@ -59,7 +59,7 @@ is refused unless `--development` is set explicitly.
 
 Before execution, the broker re-checks that the configured executable is still
 the trusted, non-setuid file recorded in the policy. Identity is the file's
-device, inode, size, ctime, and mtime — not a content hash. A policy change
+device, inode, size, ctime, mtime, and mode — not a content hash. A policy change
 invalidates pending requests. The loopback console uses a short-lived,
 single-use launch link and requires operator proof for policy edits.
 

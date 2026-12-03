@@ -247,10 +247,16 @@ class StoreTests(unittest.TestCase):
 
     def test_reject_changed_binary_and_unsafe_path(self):
         target = self.root / "echo"
-        shutil.copy2(self.echo, target)
+        # copy2 applies macOS file flags from the system binary and raises EPERM.
+        shutil.copy(self.echo, target)
         self.store.set_policy("echo", "", [str(target)], "password")
         row = self.submit()
-        target.write_bytes(target.read_bytes() + b"\n")
+        mode = target.stat().st_mode & 0o777
+        changed = 0o500 if mode == 0o700 else 0o700
+        self.assertNotEqual(mode, changed)
+        size = target.stat().st_size
+        target.chmod(changed)
+        self.assertEqual(target.stat().st_size, size)
         with self.assertRaisesRegex(GateError, "Executable changed"):
             self.approve(row)
         target.chmod(0o777)
@@ -260,6 +266,15 @@ class StoreTests(unittest.TestCase):
             self.store.set_policy("bad", "", ["echo"], "password")
         with self.assertRaises(GateError):
             self.store.set_policy("bad", "", [self.echo, "\x1b[1m"], "password")
+
+    def test_reject_changed_binary_content(self):
+        target = self.root / "echo-content"
+        shutil.copy(self.echo, target)
+        self.store.set_policy("echo", "", [str(target)], "password")
+        row = self.submit()
+        target.write_bytes(target.read_bytes() + b"\n")
+        with self.assertRaisesRegex(GateError, "Executable changed"):
+            self.approve(row)
 
     def test_reject_weak_db_and_state_permissions(self):
         self.store.database.chmod(0o644)
